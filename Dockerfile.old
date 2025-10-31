@@ -1,0 +1,22 @@
+# Use Node.js LTS version as the base image
+FROM node:22-slim
+
+# Set working directory
+WORKDIR /Family_travel_tracker
+
+# Copy package.json and package-lock.json (if exists)
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy the rest of the application
+COPY . .
+
+# Expose the port the app runs on
+EXPOSE 3000
+# Default PORT only. Do NOT hard-code DB credentials here — pass them at runtime.
+ENV PORT=3000
+
+# Command to run the application
+CMD ["node", "index.js"]

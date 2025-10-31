@@ -8,14 +8,32 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
+// 1. Determine the correct database host
+const dbHost = process.env.DOCKER_ENV === 'true' ? process.env.DB_HOST : 'localhost';
+
 const db = new pg.Client({
   user: process.env.DB_USER,
-  host: process.env.DB_HOST,
+  host: dbHost, // <-- Use the smart variable
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
 });
-db.connect();
+
+// Add proper error handling for database connection
+db.connect()
+  .then(() => {
+    console.log(`Successfully connected to PostgreSQL database at ${dbHost}`);
+  })
+  .catch(err => {
+    console.error('Error connecting to the database:', err.message);
+    // Log full connection details (except password) for debugging
+    console.error('Connection details:', {
+      user: process.env.DB_USER,
+      host: dbHost, // <-- Use the smart variable
+      database: process.env.DB_NAME,
+      port: process.env.DB_PORT
+    });
+  });
 
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static("public"));
@@ -130,6 +148,9 @@ app.post("/new", async (req, res) => {
   res.redirect("/");
 });
 
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
+// Add proper error handling for server startup
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${port}`);
+}).on('error', (err) => {
+  console.error('Error starting server:', err.message);
 });
