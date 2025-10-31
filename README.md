@@ -35,3 +35,5 @@ npm start
 ```
 
 Go to `http://localhost:3000` in your browser.
+
+there are docker files also
